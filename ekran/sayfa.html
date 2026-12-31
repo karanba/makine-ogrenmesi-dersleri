@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ders ekranı</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --zemin: #0a1224; --isik: #16264a; --panel: #0d1832; --serit: #14213f; --cizgi: rgba(255, 255, 255, .12);
+    --yazi: #eef3fc; --soluk: #a9b8d6; --mavi: #8fb8ff; --turkuaz: #3fc1c9; --altin: #f2b544; --hata: #ff9d9d;
+    --anahtar: #c3a6ff; --metin: #9fd8a4; --sayi: #ffb08a; --yorum: #8fa2c6;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; padding: clamp(10px, 2vw, 20px); color: var(--yazi); font: 500 16px/1.45 Montserrat, system-ui, "Segoe UI", sans-serif;
+    background: radial-gradient(1100px 700px at 50% 40%, var(--isik), var(--zemin) 75%) fixed var(--zemin); }
+  .kod { font-family: "Cascadia Code", "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace; font-variant-ligatures: none; white-space: pre; }
+  header { display: flex; align-items: center; gap: 16px; max-width: 1500px; margin: 0 auto clamp(10px, 2vw, 16px); }
+  h1 { font-size: clamp(15px, 4vw, 20px); line-height: 1.25; font-weight: 700; margin-right: auto; }
+  button { font: inherit; font-weight: 700; line-height: 1; color: #0a1224; background: #e8eefb; border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer; white-space: nowrap; }
+  button:hover { background: #fff; }
+  :focus-visible { outline: 3px solid var(--mavi); outline-offset: 2px; }
+  main { max-width: 1500px; margin: 0 auto; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  main > div { display: grid; gap: 16px; align-content: start; min-width: 0; }
+  #sol { order: 1; }
+  .panel { background: var(--panel); border: 1px solid var(--cizgi); border-radius: 16px; overflow: hidden; min-width: 0; }
+  .serit { display: flex; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--serit); font-weight: 600; }
+  .serit span:last-child { color: var(--soluk); }
+  .govde { overflow-x: auto; padding: 12px 0; }
+  .satir { display: flex; font-size: 16px; line-height: 1.6; border-left: 4px solid transparent; padding-right: 18px; width: max-content; min-width: 100%; }
+  .satir .no { width: 44px; flex: none; text-align: right; margin-right: 16px; color: #7488b0; user-select: none; }
+  .satir.hatali { background: rgba(255, 120, 120, .16); border-color: var(--hata); }
+  #kodpaneli { display: none; }
+  .c { font-size: clamp(11px, 3.5vw, 16px); line-height: 1.8; padding: 0 clamp(8px, 2vw, 18px); border-left: 4px solid transparent; width: max-content; min-width: 100%; }
+  .c.su-an { background: rgba(143, 184, 255, .16); border-color: var(--mavi); }
+  #hata { padding: 14px 18px; border-color: var(--hata); color: var(--hata); font-weight: 600; white-space: pre-wrap; }
+  #grafikler { display: grid; gap: 16px; }
+  .grafik { padding: 12px 16px 6px; }
+  .g-ust { display: flex; align-items: flex-start; gap: 12px; }
+  .g-ad { font-weight: 600; color: var(--soluk); margin-right: auto; }
+  .g-ad .kod { font-size: 22px; font-weight: 700; margin-right: 8px; }
+  .g-tur { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .g-sayi { font-size: clamp(34px, 9vw, 46px); line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .grafik svg { display: block; width: 100%; height: auto; }
+  .grafik text { font-size: 14px; font-weight: 600; fill: var(--soluk); }
+  .kaydir { display: flex; align-items: center; gap: 14px; padding: 14px 18px; font-weight: 600; }
+  .kaydir input { flex: 1; min-width: 0; accent-color: var(--mavi); height: 24px; }
+  .kaydir output { min-width: 5.5em; text-align: right; font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
+  /* Geniş pencerede videodaki düzen: solda kod, sağda grafik. Dar pencerede kod zaten yandaki düzenleyicidedir. */
+  @media (min-width: 1000px) {
+    #kodpaneli { display: block; }
+    #sol { order: 0; }
+    main { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header><h1 id="baslik">Ders ekranı</h1><button id="calistir" type="button">▶ Çalıştır</button></header>
+<main>
+  <div id="sol">
+    <section class="panel" id="kodpaneli"><div class="serit"><span class="kod" id="dosya"></span><span>Kaydedince yenilenir</span></div><div class="govde kod" id="kod"></div></section>
+    <section class="panel"><div class="serit"><span>Çıktı</span><span id="sure"></span></div><div class="govde kod" id="cikti"></div></section>
+  </div>
+  <div>
+    <p class="panel" id="hata" role="alert" hidden></p>
+    <div id="grafikler"></div>
+    <label class="panel kaydir" id="kaydirici">Tur <input type="range" id="tur" min="0" value="0"><output id="turyazi"></output></label>
+  </div>
+</main>
+<script>
+const RENK = { turkuaz: 'var(--turkuaz)', altin: 'var(--altin)' }, OYNATMA = 7; // saniye
+const $ = (id) => document.getElementById(id);
+const yap = (ad, sinif, ana, metin) => { const e = document.createElement(ad); if (sinif) e.className = sinif; if (metin !== undefined) e.textContent = metin; ana.append(e); return e; };
+const svg = (ad, ozellik, ana, metin) => { const e = document.createElementNS('http://www.w3.org/2000/svg', ad); for (const k in ozellik) e.setAttribute(k, ozellik[k]); if (metin !== undefined) e.textContent = metin; ana.append(e); return e; };
+const sayiYaz = (x, n) => x === null ? 'taştı' : Math.abs(x) >= 1e6 ? ustelYaz(x) : x.toFixed(n).replace('.', ',').replace('-', '−');
+
+const ustelYaz = (x) => { const [a, b] = x.toExponential(1).split('e+'); return a.replace('.', ',').replace('-', '−') + '×10' + b.replace(/\d/g, (r) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[r]); };
+
+let V = null, cizilen = 0, grafikler = [], isaret = [], konum = 0, basla = null;
+
+// ---- Python renklendirmesi: metni değiştirmez, yalnız parçalara ayırır
+const ANAHTAR = new Set('False None True and as break class continue def elif else except finally for from if import in is lambda not or pass raise return try while with yield'.split(' '));
+function renklendir(metin, ana) {
+  const degisken = Object.fromEntries(V.grafikler.map((g) => [g.degisken, RENK[g.renk]]));
+  const ekle = (yazi, renk) => { const s = yap('span', '', ana, yazi); if (renk) s.style.color = renk; };
+  const ad = (yazi) => ekle(yazi, degisken[yazi] ?? (ANAHTAR.has(yazi) ? 'var(--anahtar)' : ''));
+  const kural = /(#.*$)|([a-zA-Z]?"(?:[^"\\]|\\.)*"|[a-zA-Z]?'(?:[^'\\]|\\.)*')|(\d+(?:\.\d+)?)|([\p{L}_][\p{L}\p{N}_]*)|(\s+|.)/gu;
+  for (const [hepsi, yorum, dizi, sayi, sozcuk] of metin.matchAll(kural)) {
+    if (yorum) ekle(yorum, 'var(--yorum)');
+    else if (dizi) ekle(dizi, 'var(--metin)');
+    else if (sayi) ekle(sayi, 'var(--sayi)');
+    else if (sozcuk) ad(sozcuk);
+    else ekle(hepsi, '');
+  }
+}
+
+// ---- Grafik: programın kaydettiği değerler; ara değer uydurulmaz
+function grafikKur(g, sira) {
+  const p = yap('section', 'panel grafik', $('grafikler')), ust = yap('div', 'g-ust', p), ad = yap('div', 'g-ad', ust);
+  yap('span', 'kod', ad, g.degisken).style.color = RENK[g.renk]; ad.append(g.ad);
+  const tur = yap('div', 'g-tur', ad), sayi = yap('div', 'g-sayi', ust); sayi.style.color = RENK[g.renk];
+  const B = Math.max(240, $('grafikler').clientWidth - 34), Y = Math.round(Math.min(200, Math.max(130, B * 0.34))),
+    cizim = svg('svg', { viewBox: `0 0 ${B} ${Y}`, role: 'img', 'aria-label': `${g.degisken} değişkeninin turlara göre grafiği` }, p);
+  const veri = V.satirlar, s = sira + 1, son = veri[veri.length - 1][0] || 1, X0 = 38, X1 = B - 50, Y0 = Y - 30, Y1 = 10;
+  // Değerler biraz taşarsa aralık genişler. Çok taşarsa çizgi o turda biter: model ıraksıyor demektir
+  let [alt, tepe] = g.aralik; const boy = tepe - alt;
+  const enAlt = alt - boy, enUst = tepe + boy, icinde = (v) => v !== null && v >= enAlt && v <= enUst;
+  const cikis = veri.findIndex((v) => !icinde(v[s]));
+  for (const v of cikis < 0 ? veri : veri.slice(0, cikis)) { alt = Math.min(alt, v[s]); tepe = Math.max(tepe, v[s]); }
+  const px = (x) => X0 + x / son * (X1 - X0), py = (y) => Y0 - (Math.max(enAlt - boy, Math.min(enUst + boy, y)) - alt) / (tepe - alt) * (Y0 - Y1);
+  const kirp = svg('clipPath', { id: 'kirp' + sira }, cizim); svg('rect', { x: X0 - 10, y: Y1 - 8, width: X1 - X0 + 22, height: Y0 - Y1 + 16 }, kirp);
+  for (let i = 0; i <= 4; i++) { const y = alt + (tepe - alt) * i / 4; svg('line', { x1: X0, x2: X1, y1: py(y), y2: py(y), stroke: 'rgba(255,255,255,.13)' }, cizim); if (i % 2 === 0) svg('text', { x: X0 - 10, y: py(y) + 5, 'text-anchor': 'end' }, cizim, sayiYaz(y, Number.isInteger(+y.toFixed(6)) ? 0 : 1)); }
+  for (const x of [0, son / 2, son]) svg('text', { x: px(x), y: Y0 + 22, 'text-anchor': 'middle' }, cizim, String(Math.round(x)));
+  if (g.hedef !== undefined) { svg('line', { x1: X0, x2: X1, y1: py(g.hedef), y2: py(g.hedef), stroke: '#fff', 'stroke-width': 1.6, 'stroke-dasharray': '6 5' }, cizim); svg('text', { x: X1 + 13, y: py(g.hedef) + 6, style: 'fill:#fff;font-size:17px;font-weight:800' }, cizim, String(g.hedef).replace('.', ',')); }
+  const ic = svg('g', { 'clip-path': `url(#kirp${sira})` }, cizim), yol = svg('path', { fill: 'none', 'stroke-width': 3.5, 'stroke-linejoin': 'round', style: `stroke:${RENK[g.renk]}` }, ic), bas = svg('circle', { r: 6, fill: '#fff' }, ic);
+  const nokta = veri.map((v) => v[s] === null ? null : `${px(v[0]).toFixed(1)} ${py(v[s]).toFixed(1)}`);
+  const uyari = cikis < 0 ? null : svg('text', { x: X1, y: Y0 - 10, 'text-anchor': 'end', style: 'fill:#ff9d9d' }, cizim, `Çizgi ${veri[cikis][0]}. turda grafikten çıktı`);
+  return (i) => {
+    const disarda = cikis >= 0 && i >= cikis, dolu = nokta.slice(0, (disarda ? cikis : i) + 1).filter(Boolean), [x, y] = dolu[dolu.length - 1].split(' ');
+    bas.style.display = disarda ? 'none' : ''; if (uyari) uyari.style.display = disarda ? '' : 'none';
+    yol.setAttribute('d', 'M' + dolu.join('L')); bas.setAttribute('cx', x); bas.setAttribute('cy', y);
+    tur.textContent = `${veri[i][0]}. tur`; sayi.textContent = sayiYaz(veri[i][s], g.basamak);
+  };
+}
+
+function kur(yeni) {
+  V = yeni; document.title = V.baslik; $('baslik').textContent = V.baslik; $('dosya').textContent = V.dosya;
+  $('kod').replaceChildren(); $('cikti').replaceChildren(); $('grafikler').replaceChildren();
+  V.kod.forEach((metin, i) => { const e = yap('div', 'satir' + (V.hata?.satir === i + 1 ? ' hatali' : ''), $('kod')); yap('span', 'no', e, i + 1); renklendir(metin, yap('span', '', e)); });
+  const adlar = V.grafikler.map((g) => g.degisken).join('|'), renk = Object.fromEntries(V.grafikler.map((g) => [g.degisken, RENK[g.renk]]));
+  isaret = V.cikti.map((metin) => {
+    const e = yap('div', 'c', $('cikti'));
+    for (const parca of metin.split(new RegExp(`((?:${adlar}) = \\S+)`))) { const s = yap('span', '', e, parca), r = renk[parca.split(' = ')[0]]; if (r) s.style.color = r; }
+    return { e, tur: +(metin.match(/^\s*(\d+)\. tur/)?.[1] ?? NaN) };
+  });
+  $('sure').textContent = V.sureMs === null ? '' : `Gerçek süre: ${String(V.sureMs).replace('.', ',')} ms`;
+  const yazi = V.hata ? `Program hata verdi${V.hata.satir ? ` (${V.hata.satir}. satır)` : ''}\n${V.hata.yazi}` : V.satirlar.length < 2 ? `Grafik çizilemedi: "${V.sayac}", "${adlar.replaceAll('|', '", "')}" adlı değişkenler bulunamadı.` : '';
+  $('hata').hidden = !yazi; $('hata').textContent = yazi;
+  const var_ = V.satirlar.length > 1; $('kaydirici').hidden = !var_;
+  grafikCiz();
+  $('tur').max = Math.max(0, V.satirlar.length - 1);
+  oynat();
+}
+
+function grafikCiz() {
+  $('grafikler').replaceChildren(); cizilen = $('grafikler').clientWidth;
+  grafikler = V.satirlar.length > 1 ? V.grafikler.map(grafikKur) : [];
+}
+
+function goster(i) {
+  konum = i; if (!grafikler.length) return;
+  for (const g of grafikler) g(i);
+  const tur = V.satirlar[i][0]; $('tur').value = i; $('turyazi').textContent = `${tur} / ${V.satirlar[V.satirlar.length - 1][0]}`;
+  const gecen = isaret.filter((x) => x.tur <= tur); for (const x of isaret) x.e.classList.toggle('su-an', x === gecen[gecen.length - 1]);
+}
+
+function oynat() {
+  const son = V.satirlar.length - 1; if (son < 1) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return goster(son);
+  basla = performance.now(); const bu = basla;
+  // Değişimin çoğu ilk turlarda olur; başta yavaş, sonra hızlı ilerler
+  const kare = (an) => { if (basla !== bu) return; const p = Math.min(1, Math.max(0, an - bu) / 1000 / OYNATMA); goster(Math.round(son * p ** 2.6)); if (p < 1) requestAnimationFrame(kare); };
+  requestAnimationFrame(kare);
+}
+
+new ResizeObserver(() => { if (V && $('grafikler').clientWidth !== cizilen) { grafikCiz(); goster(konum); } }).observe($('grafikler'));
+$('calistir').onclick = async () => kur(await (await fetch('/calistir')).json());
+$('tur').oninput = (o) => { basla = null; goster(+o.target.value); };
+(async function yokla() {
+  try {
+    const v = await (await fetch('/veri')).json();
+    if (v.surum !== V?.surum) kur(v);
+    else if ($('hata').dataset.kopuk) kur(v);
+    delete $('hata').dataset.kopuk;
+  } catch { $('hata').hidden = false; $('hata').dataset.kopuk = '1'; $('hata').textContent = 'Program durmuş. VS Code\'da F5\'e yeniden basın.'; }
+  setTimeout(yokla, 700);
+})();
+</script>
+</body>
+</html>

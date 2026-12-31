@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Dersi ekranda izle",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/ekran/izle.py",
+      "args": ["${file}", "--tarayici-acma"],
+      "console": "internalConsole",
+      "internalConsoleOptions": "neverOpen",
+      "subProcess": false,
+      "serverReadyAction": {
+        "pattern": "Ekran hazır: (http://\\S+)",
+        "uriFormat": "%s",
+        "action": "openIntegratedBrowser"
+      }
+    }
+  ]
+}

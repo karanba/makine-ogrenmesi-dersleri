@@ -5,7 +5,7 @@ Türkçe YouTube ders serisinin kodu, alıştırmaları ve çözümleri. Dil: Py
 Her derste önce bir problem, sonra fikir, sonra kod, en sonda da çalışan sonuç gelir. Kod ekranda parça parça yazılır
 ve her parçadan sonra çalıştırılır. Videoda gördüğünüz kod bu depodaki kodla harfi harfine aynıdır.
 
-> Durum: Seri hazırlanıyor. İlk dersin kodu, ders yayınlandığında burada olacak.
+> Durum: 1. dersin kodu hazır, videosu yakında. Sonraki dersler hazırlandıkça eklenecek.
 
 ## Sezonlar
 
@@ -28,13 +28,39 @@ Her ders bir klasördür, örneğin `ders-01-formulu-bul/`:
 | `defter.ipynb` | Aynı kod, adım adım not defteri (kurulum gerektirmeden tarayıcıda açılır) |
 | `alistirma.md` | Dersin alıştırmaları |
 | `cozum.py` | Alıştırmaların çözümü |
+| `kutuphane.py` | Aynı iş, hazır kütüphaneyle (VS Code'da sağ üstteki üçgen düğmeyle çalışır) |
+| `ekran.json` | Ders ekranında hangi sayıların çizileceği |
 
 Her dersin yayınlandığı hâli etiketlenir. Video eskise de o dersteki kodu aynı etiketle bulabilirsiniz.
 
-## Çalıştırmak
+## Kurulum: dersi kendi bilgisayarınızda izleyin
 
-Not defterlerini bilgisayarınıza hiçbir şey kurmadan tarayıcıda açabilirsiniz; her dersin klasöründe bağlantısı
-olacak. Kendi bilgisayarınızda çalıştırmak için Python 3 yeterli; gereken paketler her dersin başında yazılı.
+Videodaki gibi solda kodu, sağda canlı grafiği görürsünüz. Bir sayıyı değiştirip kaydettiğinizde program yeniden çalışır
+ve grafik yenilenir.
+
+1. **Python'u kurun:** [python.org/downloads](https://www.python.org/downloads/) sayfasını açın. Windows'ta büyük düğmenin altındaki
+   "standalone installer" bağlantısıyla, macOS'ta büyük düğmeyle son sürümü indirip kurun (3.10 ya da üstü yeterli).
+2. **VS Code'u kurun:** [code.visualstudio.com](https://code.visualstudio.com/)
+3. **Projeyi indirin:** bu sayfanın üstündeki yeşil **Code** düğmesine, sonra **Download ZIP**'e basın. İnen dosyayı bir klasöre
+   çıkarın. (Git biliyorsanız: `git clone https://github.com/karanba/makine-ogrenmesi-dersleri.git`)
+4. **Klasörü açın:** VS Code'da **File → Open Folder** ile, içinde `ekran` ve `ders-01-formulu-bul` klasörleri görünen klasörü seçin.
+   - "Do you trust the authors?" sorusu çıkarsa **Yes** deyin; yoksa program çalışmaz.
+   - Sağ altta Python eklentisi önerilirse **Install** deyin. Çıkmazsa soldaki Extensions bölümünde "Python" (Microsoft) arayıp kurun.
+5. **Dersi başlatın:** `ders-01-formulu-bul/ders.py` dosyasını açın ve **F5**'e basın. Ders ekranı kodun yanında açılır.
+   İlk seferde yarım dakika sürebilir.
+
+Durdurmak için üstteki kırmızı kareye basın (Shift+F5). İlk dersler için başka hiçbir paket gerekmez; gerekince dersin
+klasöründe yazar.
+
+**Olmadıysa:**
+
+- *F5 başka bir şey soruyor:* Bir üst klasörü açmış olabilirsiniz. 4. adımdaki gibi `ekran` klasörünü içeren klasörü açın.
+- *Python bulunamadı:* Python'u VS Code açıkken kurduysanız VS Code'u kapatıp yeniden açın.
+- *VS Code kullanmak istemiyorum:* Proje klasöründe bir terminal açıp `python ekran/izle.py ders-01-formulu-bul` yazın;
+  ekran tarayıcınızda açılır.
+- *Hiçbir şey kurmak istemiyorum:* `defter.ipynb` dosyasını Google Colab gibi bir hizmette açabilirsiniz (grafik ekranı orada yoktur).
+
+Ders ekranı yalnız sizin bilgisayarınızda çalışır, internete bir şey göndermez.
 
 ## Veri setleri
 

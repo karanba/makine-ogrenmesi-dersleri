@@ -1,0 +1,8 @@
+{
+  "baslik": "1. Ders · Formülü bilgisayar bulsun",
+  "sayac": "tur",
+  "grafikler": [
+    { "degisken": "kat", "ad": "çarpan", "renk": "turkuaz", "aralik": [0, 3], "hedef": 1.8, "basamak": 2 },
+    { "degisken": "ek", "ad": "eklenen sayı", "renk": "altin", "aralik": [0, 40], "hedef": 32, "basamak": 1 }
+  ]
+}
